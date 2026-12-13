@@ -1,0 +1,1 @@
+"""Prüfbausteine für Avoce-Abstimmungen."""

@@ -1,0 +1,121 @@
+[
+ {
+  "seq": 0,
+  "body": {
+   "kind": "yes_no",
+   "type": "poll",
+   "options": [
+    {
+     "id": "yes",
+     "label": {
+      "de": "Ja",
+      "en": "Yes",
+      "it": "Sì"
+     }
+    },
+    {
+     "id": "no",
+     "label": {
+      "de": "Nein",
+      "en": "No",
+      "it": "No"
+     }
+    },
+    {
+     "id": "abstain",
+     "label": {
+      "de": "Enthaltung",
+      "en": "Abstain",
+      "it": "Astensione"
+     }
+    }
+   ],
+   "poll_id": "demo-bozen",
+   "opens_at": "2026-12-12T19:47:36.587194+00:00",
+   "question": {
+    "de": "Soll die Altstadt von Bozen an Sonntagen autofrei sein?",
+    "en": "Should Bolzano's old town be car-free on Sundays?",
+    "it": "Il centro storico di Bolzano dovrebbe essere senza auto la domenica?"
+   },
+   "closes_at": "2027-01-11T20:47:36.587194+00:00",
+   "region_id": 2787,
+   "min_group_size": 20,
+   "breakdown_level": null
+  },
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "3dac335bbb01f6b6bd6a78b436b0d341325b5a14d4c9b799d5b716536b6256df"
+ },
+ {
+  "seq": 1,
+  "body": {
+   "e": "10001",
+   "n": "d837c3007706897568a06d0daa4191b643b5ce7e5ee462606d8802149840a19b5501751ecdea8ee0ff2e6d59c1835214af47664f3a8a73b709618672bb5e0252952ec40521621d95f449edc6d6e398edc34ea20ab98303fb39cfbd4f11c8e16ad34254f09bd9022982568bf93ba260a321328a97a9b3df668586355b0fc63df33c308f1182f1a25197bdfee81aefc6087ae61dbfa1cc725b956bb5adf1fc9f4e4cb15b21c93364f8d7a8982baac03a7432d5a12b7f8f4e0089389a7fde7812b46d984deeb06cfbbdfa1b2efbc4af6bc68413812b5fb835965d1b72d0cdd3369715fafff1843400f1ee3f80424083a89eab476165e708c5b0d3a3ab83687b9839b3a43d54f530f963a894b6aede287f669b62b7f2b068c2ce817d5689b011dcb4663a570f8433011534d3bb8bd3b0194238271a156d787ff1864a2fab0a84dc2f76952163a8afeda169ad780d7ed51ec56a47a36f4c616b070fbf5c6d2dfec5ea4209a1dbe3ea1ed01c4ed2aa055653e55ee7b4b091e8f8ee7979143c55a3d179",
+   "tier": "unverified",
+   "type": "key",
+   "key_id": 2,
+   "region_id": 2787
+  },
+  "prev_hash": "3dac335bbb01f6b6bd6a78b436b0d341325b5a14d4c9b799d5b716536b6256df",
+  "hash": "00bb6f62c7fa500e23eed7a315a80e8c2535a1d793283fafbfa317c8b66f4a56"
+ },
+ {
+  "seq": 2,
+  "body": {
+   "sig": "c46bcIBgAnp598TAGQ2kItkI8jwgxmyXnbqnj5iI0f4KIRH1rCEqWtJVcCfaYLjPHcqLs1PS4Hyt1eiDUNVYAg==",
+   "type": "ballot",
+   "stamp": "hbO9COVC6HmyyVTFdf23e1HBlOL1Yq1G+GbSnr2UxZbXdNQhUz3aANAP4arm+yxTXZDn0q2vsu10U0wdUH/CN6B402jY67qwTaGZnW+PmOJ/qUWNzdzNcYW00Cb0q9tyIhqMNAFTtecM/FI2r1t44UgWfNZiL1Aye0m+nj79R576ilSdh2sx9GqnUs29VGIsQFP5DyLMfyvdWzsF1IVkKlVwsjNvw0yT0m+iI556TfyVdU2Kbistqj1FinzVFOWpA0m0sFq0ahoWxYrpCodCf1ahJTWd28N4sRrQhsVgTIbHA7GajeMTCMgSW23qG8BYNLpd5ZmG4Na0Q0NZye1wMDi+g0Nyo7kgUaAli6lbS3e0l2E4gx72akBpsM+uF7CZjkosvddJGLnOblxuotYN2CxI98QkjPTcxCL53c+S4YWQLrhIdUmDfLj0+4ZfOdhrzaiMwKmUpSXs9qxGwU3Fbk9DndUeFbp3VxJCVJP1Z7qv9SD7HXvgq01E2UxHtfNr",
+   "choice": "yes",
+   "key_id": 2,
+   "prefix": "jMfiieJL97otpxEcfUZbI4QwAmoTDTarWZMC7Jgl9fg=",
+   "counter": 1,
+   "pseudonym": "PDKWZrRc30B9a5MPEwDWNThVmFDUIUyf/OlcUQmwO18="
+  },
+  "prev_hash": "00bb6f62c7fa500e23eed7a315a80e8c2535a1d793283fafbfa317c8b66f4a56",
+  "hash": "0f02d2191c4748834ab97889327aa21c1053442be149a76eda1e9dfb8dfd6b48"
+ },
+ {
+  "seq": 3,
+  "body": {
+   "sig": "AbkXQ9MSXjZzrxVe+VVJ4lzkjY+ct/ExuYih1dil3+sFuxcQCAfEWpe/jeCHvaxaCLtsk1s87Dj57AGc2fWKAw==",
+   "type": "ballot",
+   "stamp": "hbO9COVC6HmyyVTFdf23e1HBlOL1Yq1G+GbSnr2UxZbXdNQhUz3aANAP4arm+yxTXZDn0q2vsu10U0wdUH/CN6B402jY67qwTaGZnW+PmOJ/qUWNzdzNcYW00Cb0q9tyIhqMNAFTtecM/FI2r1t44UgWfNZiL1Aye0m+nj79R576ilSdh2sx9GqnUs29VGIsQFP5DyLMfyvdWzsF1IVkKlVwsjNvw0yT0m+iI556TfyVdU2Kbistqj1FinzVFOWpA0m0sFq0ahoWxYrpCodCf1ahJTWd28N4sRrQhsVgTIbHA7GajeMTCMgSW23qG8BYNLpd5ZmG4Na0Q0NZye1wMDi+g0Nyo7kgUaAli6lbS3e0l2E4gx72akBpsM+uF7CZjkosvddJGLnOblxuotYN2CxI98QkjPTcxCL53c+S4YWQLrhIdUmDfLj0+4ZfOdhrzaiMwKmUpSXs9qxGwU3Fbk9DndUeFbp3VxJCVJP1Z7qv9SD7HXvgq01E2UxHtfNr",
+   "choice": "no",
+   "key_id": 2,
+   "prefix": "jMfiieJL97otpxEcfUZbI4QwAmoTDTarWZMC7Jgl9fg=",
+   "counter": 2,
+   "pseudonym": "PDKWZrRc30B9a5MPEwDWNThVmFDUIUyf/OlcUQmwO18="
+  },
+  "prev_hash": "0f02d2191c4748834ab97889327aa21c1053442be149a76eda1e9dfb8dfd6b48",
+  "hash": "447885fd60743c2be6b1c5f74ed40c0b5747625294807bef4a7acac5dccd3d44"
+ },
+ {
+  "seq": 4,
+  "body": {
+   "sig": "cipLBxSqew8YO42dLXWMgY6B4JarOJb0Q3sNA6xt5qvvjoABsoUD/6P/Rkp5iRdXispo5J/cm2pMTST5+x3fCw==",
+   "type": "ballot",
+   "stamp": "vjimjJr7z8zXeU7cc3Pnv3bhiueDnDA/ogLlDMe0cbyTXQUIwE42czI4h7cg8Yu3lwDePI1NKcKxnOvT5/NFcb6kg/uKEzSQNowF9uYP4hPcxsnGV7RadPlg9ZtoPeknhf8LWUVWgaJY15MUK1T6fTCV+xBqASDIDNcd3LL63DNUltNpI3GQgU6KchBjSYgGS4dB+mFHGoO+p/dXpfd9RaVZ84zHZaQczpHDlu8m29i2iaF+PP2igEakYuKJGBfInt83aWGw/Mb7IELIgMxssfODzNyWBce+paVC4bGSIHgQo/k9S3rnF18rbKotzohdT/GeOILAPccAR+Wr7KgY0FMtuAVoh6OysvpjkM6e/MtfRKaM9JQ7m6+u0KPB/PLjPAf7HpKbqy0IjAerKNzb8DTEWyrceaKsfF1/NPzGaXftzwHh6+pnMAoMHa1U7+2sPDc1d+CtZ9n85vkn1+rqDuhCTDQZsydxKmwpdRLp5u6fm+xESDk5ZFzV/nPUaPjO",
+   "choice": "yes",
+   "key_id": 2,
+   "prefix": "A83frvWLo/5t2DMALU/CTwk3F1WfGOfh6xSFV+LQnSY=",
+   "counter": 1,
+   "pseudonym": "UQW47xBUT3x6tlKV35xyoPIdfbCyh71eU7pIVJjbTjs="
+  },
+  "prev_hash": "447885fd60743c2be6b1c5f74ed40c0b5747625294807bef4a7acac5dccd3d44",
+  "hash": "eddbcfbb5f4bc0cf407bb220a47398abb4bf04a40a612008784786c6f19ec70a"
+ },
+ {
+  "seq": 5,
+  "body": {
+   "sig": "IrRiDDoj5Mhdi7jiyrSoHe2wXNZI0k6Gn/0+oOzbd6+X6VdkIUREcRlG55bRvH2cHPqLHNRplskGDgThTx3kAw==",
+   "type": "ballot",
+   "stamp": "vjimjJr7z8zXeU7cc3Pnv3bhiueDnDA/ogLlDMe0cbyTXQUIwE42czI4h7cg8Yu3lwDePI1NKcKxnOvT5/NFcb6kg/uKEzSQNowF9uYP4hPcxsnGV7RadPlg9ZtoPeknhf8LWUVWgaJY15MUK1T6fTCV+xBqASDIDNcd3LL63DNUltNpI3GQgU6KchBjSYgGS4dB+mFHGoO+p/dXpfd9RaVZ84zHZaQczpHDlu8m29i2iaF+PP2igEakYuKJGBfInt83aWGw/Mb7IELIgMxssfODzNyWBce+paVC4bGSIHgQo/k9S3rnF18rbKotzohdT/GeOILAPccAR+Wr7KgY0FMtuAVoh6OysvpjkM6e/MtfRKaM9JQ7m6+u0KPB/PLjPAf7HpKbqy0IjAerKNzb8DTEWyrceaKsfF1/NPzGaXftzwHh6+pnMAoMHa1U7+2sPDc1d+CtZ9n85vkn1+rqDuhCTDQZsydxKmwpdRLp5u6fm+xESDk5ZFzV/nPUaPjO",
+   "choice": "no",
+   "key_id": 2,
+   "prefix": "A83frvWLo/5t2DMALU/CTwk3F1WfGOfh6xSFV+LQnSY=",
+   "counter": 2,
+   "pseudonym": "UQW47xBUT3x6tlKV35xyoPIdfbCyh71eU7pIVJjbTjs="
+  },
+  "prev_hash": "eddbcfbb5f4bc0cf407bb220a47398abb4bf04a40a612008784786c6f19ec70a",
+  "hash": "7b7d57847eaa4c0b69bdeab197d0e466824000a4c72526167160cc270eefd517"
+ }
+]

@@ -1,0 +1,120 @@
+"""Öffentliches Nachzählprogramm: prüft das Protokoll einer Abstimmung und zählt nach.
+
+Jeder kann es ausführen, ohne Zugang zur Datenbank:
+
+    python recount.py https://SERVER/polls/<ID>
+    python recount.py <ID> --file protokoll.json
+
+Geprüft werden: lückenlose Laufnummern, Hash-Kette, genau ein Stempel-Schlüssel
+je Teilgebiet und Stufe, jeder Stempel (RSA-Blindsignatur nach RFC 9474), jede
+Unterschrift (Ed25519) und die Zähler. Danach wird nach der Zählregel aus
+PROTOKOLL.md gezählt und mit dem veröffentlichten Ergebnis
+verglichen (nur mit URL). Mit URL werden auch die Tagesanker geprüft: Steht der
+verankerte Stand noch unverändert im Protokoll? (Den Bitcoin-Nachweis der
+.ots-Dateien prüft das OpenTimestamps-Programm: `ots verify`.)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+from avoce_pruefung.ballot_log import LogError, check_anchor, replay
+
+
+def fetch(url: str) -> object:
+    if not url.startswith(("https://", "http://")):
+        raise SystemExit("Nur http(s)-Adressen")
+    with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 - Schema geprüft
+        return json.load(response)
+
+
+def compare(tally, published: dict, public_votes: list[dict]) -> list[str]:
+    """Abweichungen zum veröffentlichten Ergebnis (leer = stimmt überein).
+
+    Gleiche Regeln wie der Prüfung in der App.
+    """
+    secret_all = tally.counts(verified_only=False)
+    secret_verified = tally.counts(verified_only=True)
+    public = published["public"]
+    listed = Counter(v["choice"] for v in public_votes)
+    out = []
+    if published["log_head"] != tally.head:
+        out.append("log_head")
+    if published["log_entries"] != tally.entries:
+        out.append("log_entries")
+    for o in secret_all:
+        pub = public.get(o, 0)
+        if published["all"].get(o) != secret_all[o] + pub:
+            out.append(f"all:{o}")
+        # Hauptergebnis: verifizierte geheime + offene Stimmen verifizierter Konten
+        if not secret_verified[o] <= published["verified"].get(o, -1) <= secret_verified[o] + pub:
+            out.append(f"verified:{o}")
+        if pub != listed.get(o, 0):
+            out.append(f"public:{o}")
+    for t in ("verified", "unverified"):
+        if published["pseudonyms"].get(t, 0) > published["stamps_issued"].get(t, 0):
+            out.append(f"stamps:{t}")
+    if sum(published["pseudonyms"].values()) != len(tally.voters):
+        out.append("pseudonyms")
+    return out
+
+
+def main() -> int:
+    # Umlaute auch in der Windows-Konsole und bei Umleitung in eine Datei
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("poll", help="URL der Abstimmung (…/polls/<ID>) oder nur die ID")
+    parser.add_argument("--file", help="Protokoll aus einer Datei statt vom Server")
+    args = parser.parse_args()
+
+    if args.file:
+        poll_id = args.poll.rstrip("/").rsplit("/", 1)[-1]
+        entries = json.loads(Path(args.file).read_text(encoding="utf-8"))
+        published = None
+    else:
+        base = args.poll.rstrip("/")
+        poll_id = base.rsplit("/", 1)[-1]
+        entries = fetch(f"{base}/log")
+        published = fetch(f"{base}/results")
+        public_votes = fetch(f"{base}/public-votes")
+        anchors = fetch(f"{base.rsplit('/polls/', 1)[0]}/anchors")
+
+    try:
+        tally = replay(poll_id, entries)
+    except LogError as e:
+        print(f"PROTOKOLL UNGÜLTIG: {e}")
+        return 2
+
+    verified = tally.counts(verified_only=True)
+    everyone = tally.counts(verified_only=False)
+    print(f"Abstimmung {poll_id}: {tally.entries} Einträge, Kette in Ordnung")
+    print(f"Ende der Kette: {tally.head}")
+    print(f"Geheime Stimmen, verifiziert: {verified}")
+    print(f"Geheime Stimmen, alle:        {everyone}")
+
+    if published is not None:
+        anchors_ok = True
+        for anchor in anchors:
+            state = check_anchor(anchor, poll_id, entries)
+            if state is not None:
+                print(f"Tagesanker {anchor['day']}: {'in Ordnung' if state else 'WIDERSPRUCH'}")
+                anchors_ok = anchors_ok and state
+        if not anchors_ok:
+            print("PROTOKOLL WURDE NACH DER VERANKERUNG UMGESCHRIEBEN!")
+            return 1
+        mismatches = compare(tally, published, public_votes)
+        if mismatches:
+            print(f"ABWEICHUNG zum veröffentlichten Ergebnis: {', '.join(mismatches)}")
+            return 1
+        print("Veröffentlichtes Ergebnis stimmt überein.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
