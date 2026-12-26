@@ -21,6 +21,7 @@ program noticing.
 pip install -r requirements.txt
 python recount.py https://SERVER/polls/<ID>
 python recount.py demo-bozen --file beispiel/demo-bozen.json
+python recount.py AnQHZEC_sf8 --file beispiel/haushalt.json   # Bürgerhaushalt
 ```
 
 Den Bitcoin-Nachweis der Tagesanker (`/anchors/<Tag>/proofs/<Nr>`, `.ots`)

@@ -10,6 +10,12 @@ Arten von Einträgen:
 - "poll": Frage und Antwortmöglichkeiten (erster Eintrag, danach unveränderlich)
 - "key": ein Stempel-Schlüssel (Gemeinde, Stufe, öffentlicher Schlüssel)
 - "ballot": eine geheime Stimme
+
+Haushaltsrunden (Art "budget", Phase 8): Der erste Eintrag enthält unter "budget" die
+änderbaren Posten und die erlaubten Merkmale. Ein Stimmzettel trägt seinen Vorschlag
+unter "data" ({"changes": {Posten: Prozent}, "features": {Merkmal: Wert}}); als "choice"
+steht der Fingerabdruck von "data" darin, und genau den unterschreibt die App. So
+gelten Stempel, Unterschrift, Zähler und Quittung unverändert.
 """
 
 from __future__ import annotations
@@ -30,6 +36,8 @@ GENESIS = "0" * 64
 BALLOT_CONTEXT = "avoce-ballot-v1"
 ANCHOR_CONTEXT = "avoce-anchor-v1"
 TIERS = ("unverified", "verified")
+# Änderung je Haushaltsposten in Prozent (eigene plus gleichmäßige Änderung)
+BUDGET_MIN, BUDGET_MAX = -100, 200
 
 
 class LogError(Exception):
@@ -57,6 +65,30 @@ def ballot_message(poll_id: str, choice: str, counter: int) -> bytes:
     return f"{BALLOT_CONTEXT}|{poll_id}|{choice}|{counter}".encode()
 
 
+def budget_choice(data: dict) -> str:
+    """Fingerabdruck eines Haushaltsvorschlags (passt in das Feld "choice")."""
+    return "h" + hashlib.sha256(canonical(data)).hexdigest()[:31]
+
+
+def check_budget_data(data: object, budget: dict) -> None:
+    """Prüft einen Haushaltsvorschlag gegen die Posten und Merkmale der Runde."""
+    if not isinstance(data, dict) or set(data) - {"changes", "features"}:
+        raise LogError("invalid_budget")
+    changes, features = data.get("changes", {}), data.get("features", {})
+    if not isinstance(changes, dict) or not isinstance(features, dict):
+        raise LogError("invalid_budget")
+    lines = {line["key"] for line in budget["lines"]}
+    for key, value in changes.items():
+        if key not in lines or not isinstance(value, int) or isinstance(value, bool):
+            raise LogError("invalid_budget")
+        if not BUDGET_MIN <= value <= BUDGET_MAX:
+            raise LogError("invalid_budget")
+    allowed = budget.get("features", {})
+    for key, value in features.items():
+        if value not in allowed.get(key, ()):
+            raise LogError("invalid_budget")
+
+
 @dataclass
 class StampKey:
     key_id: int
@@ -74,12 +106,21 @@ def key_from_body(body: dict) -> StampKey:
     )
 
 
-def check_ballot(poll_id: str, body: dict, keys: dict[int, StampKey], choices: set[str]) -> None:
-    """Prüft Stempel, Unterschrift und Antwort einer Stimme. Wirft LogError."""
+def check_ballot(
+    poll_id: str, body: dict, keys: dict[int, StampKey], choices: set[str],
+    budget: dict | None = None,
+) -> None:
+    """Prüft Stempel, Unterschrift und Antwort einer Stimme. Wirft LogError.
+
+    `budget`: Abschnitt "budget" des ersten Eintrags bei Haushaltsrunden, sonst None."""
     key = keys.get(body.get("key_id"))
     if key is None:
         raise LogError("unknown_key")
-    if body.get("choice") not in choices:
+    if budget is not None:
+        check_budget_data(body.get("data"), budget)
+        if body.get("choice") != budget_choice(body["data"]):
+            raise LogError("invalid_choice")
+    elif "data" in body or body.get("choice") not in choices:
         raise LogError("invalid_choice")
     counter = body.get("counter")
     if not isinstance(counter, int) or isinstance(counter, bool) or not 1 <= counter < 2**31:
@@ -112,6 +153,7 @@ class Voter:
     verified: bool = False
     region_id: int | None = None
     verified_region_id: int | None = None
+    data: dict | None = None  # Haushaltsvorschlag
 
 
 @dataclass
@@ -163,6 +205,7 @@ def replay(poll_id: str, entries: list[dict]) -> Tally:
     if tally.poll.get("poll_id") != poll_id:
         raise LogError("wrong_poll")
     choices = {o["id"] for o in tally.poll["options"]}
+    budget = tally.poll.get("budget") if tally.poll.get("kind") == "budget" else None
 
     for expected_seq, entry in enumerate(entries):
         body = entry["body"]
@@ -190,7 +233,7 @@ def replay(poll_id: str, entries: list[dict]) -> Tally:
                 raise LogError("duplicate_key")
             tally.keys[key.key_id] = key
         elif kind == "ballot":
-            check_ballot(poll_id, body, tally.keys, choices)
+            check_ballot(poll_id, body, tally.keys, choices, budget)
             key = tally.keys[body["key_id"]]
             voter = tally.voters.setdefault(body["pseudonym"], Voter())
             # Hochstufen darf den Zähler wiederholen (gleiche Stimme, neuer
@@ -203,6 +246,7 @@ def replay(poll_id: str, entries: list[dict]) -> Tally:
                 raise LogError("stale_counter")
             voter.counter = body["counter"]
             voter.choice = body["choice"]
+            voter.data = body.get("data")
             if key.tier == "verified":
                 voter.verified = True
                 voter.verified_region_id = key.region_id

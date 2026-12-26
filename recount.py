@@ -12,6 +12,10 @@ PROTOKOLL.md gezählt und mit dem veröffentlichten Ergebnis
 verglichen (nur mit URL). Mit URL werden auch die Tagesanker geprüft: Steht der
 verankerte Stand noch unverändert im Protokoll? (Den Bitcoin-Nachweis der
 .ots-Dateien prüft das OpenTimestamps-Programm: `ots verify`.)
+
+Bei Haushaltsrunden (Bürgerhaushalt) rechnet es außerdem Median und Anteile je Posten
+sowie den Anteil „mit Schulden / ausgeglichen / mit Überschuss“ aus den Vorschlägen im
+Protokoll nach und vergleicht sie mit dem veröffentlichten Ergebnis.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 from avoce_pruefung.ballot_log import LogError, check_anchor, replay
+from avoce_pruefung.budget_tally import results as budget_results
 
 
 def fetch(url: str) -> object:
@@ -47,7 +52,12 @@ def compare(tally, published: dict, public_votes: list[dict]) -> list[str]:
         out.append("log_head")
     if published["log_entries"] != tally.entries:
         out.append("log_entries")
-    for o in secret_all:
+    # Bürgerhaushalt: Jeder Vorschlag hat einen eigenen Fingerabdruck, das allgemeine
+    # Ergebnis enthält keine Antworten. Median und Anteile lassen sich aus dem Protokoll
+    # selbst berechnen (data jedes Stimmzettels); geprüft werden Kette, Stempel,
+    # Unterschriften und die Zahl der Pseudonyme.
+    budget = tally.poll.get("kind") == "budget"
+    for o in [] if budget else secret_all:
         pub = public.get(o, 0)
         if published["all"].get(o) != secret_all[o] + pub:
             out.append(f"all:{o}")
@@ -97,6 +107,19 @@ def main() -> int:
     print(f"Ende der Kette: {tally.head}")
     print(f"Geheime Stimmen, verifiziert: {verified}")
     print(f"Geheime Stimmen, alle:        {everyone}")
+    if tally.poll.get("kind") == "budget":
+        summary = budget_results(tally, tally.poll["budget"], verified_only=True)
+        if not summary["shown"]:
+            print(f"Bürgerhaushalt: weniger als {summary['min_group']} verifizierte Vorschläge, "
+                  "kein Ergebnis veröffentlicht")
+        else:
+            print(f"Bürgerhaushalt, verifiziert (rund {summary['count']} Vorschläge):")
+            for line in summary["lines"]:
+                print(f"  {line['key']}: Median {line['median']:+} %")
+            if summary["balance"]:
+                b = summary["balance"]
+                print(f"  mit Schulden {b['deficit']:.0%}, ausgeglichen {b['balanced']:.0%}, "
+                      f"mit Überschuss {b['surplus']:.0%}")
 
     if published is not None:
         anchors_ok = True
@@ -109,6 +132,13 @@ def main() -> int:
             print("PROTOKOLL WURDE NACH DER VERANKERUNG UMGESCHRIEBEN!")
             return 1
         mismatches = compare(tally, published, public_votes)
+        if tally.poll.get("kind") == "budget":
+            for verified_only in (True, False):
+                mine = budget_results(tally, tally.poll["budget"], verified_only=verified_only)
+                theirs = fetch(f"{base}/budget-results?verified_only={str(verified_only).lower()}")
+                # Wie über die Leitung: gleiche Zahlendarstellung auf beiden Seiten
+                if json.loads(json.dumps(mine)) != theirs:
+                    mismatches.append(f"budget:{'verified' if verified_only else 'all'}")
         if mismatches:
             print(f"ABWEICHUNG zum veröffentlichten Ergebnis: {', '.join(mismatches)}")
             return 1

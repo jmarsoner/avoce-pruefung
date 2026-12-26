@@ -1,0 +1,156 @@
+[
+ {
+  "seq": 0,
+  "body": {
+   "kind": "budget",
+   "type": "poll",
+   "budget": {
+    "kind": "plan",
+    "year": 2025,
+    "lines": [
+     {
+      "key": "r:T1",
+      "code": "T1",
+      "side": "revenue",
+      "label": {
+       "de": "Steuern"
+      },
+      "amount": 100.0
+     },
+     {
+      "key": "e:S1",
+      "code": "S1",
+      "side": "expenditure",
+      "label": {
+       "de": "Schule"
+      },
+      "amount": 60.0
+     }
+    ],
+    "features": {
+     "a": [
+      "16",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70"
+     ],
+     "g": [
+      "f",
+      "m",
+      "d"
+     ],
+     "k": [
+      "y",
+      "n"
+     ]
+    },
+    "budget_id": 4
+   },
+   "options": [],
+   "poll_id": "AnQHZEC_sf8",
+   "opens_at": "2026-12-20T20:06:48.067662+00:00",
+   "question": {
+    "de": "Bürgerhaushalt Bozen"
+   },
+   "closes_at": "2027-01-19T20:06:48.067662+00:00",
+   "region_id": 2787,
+   "min_group_size": 20,
+   "breakdown_level": null
+  },
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "fe2f61848302bee2df7e9e96a5addb108c65716b3cda0c2ad3ed3f0e54b8e2d3"
+ },
+ {
+  "seq": 1,
+  "body": {
+   "e": "10001",
+   "n": "c5b9bee15a7ecbd1619040ee1ea669259995e8b05dd4a6062c05001e9cc464266cd9f239a12814a24b1c9d7f079ca7b2618c83c8816d704abed0b5b994d50467f68c11927444300f35da938016b71e14cba3f0792a43dcea52b0422619680e370db2f27873d31cc4e966a8948dab36cfb90c07e5bf03530680a7d1e1ff1569895f2b922259e0e6bdd7f89663e9dc5b5edd591ff61c83f765acee65501dc79436bef5bae6363ba8a8d158f78c2fb0ceeca0f7a073a2c00324c30ba08108a35e14f8eb712bae13058af5f4071ad5b99f64e09d3d8420daed0ff49e787dc606de9359f853e7dba08a356c1780d54aa977b817d4a99c68c6d2c25600b99f16ea3e27",
+   "tier": "verified",
+   "type": "key",
+   "key_id": 5,
+   "region_id": 2787
+  },
+  "prev_hash": "fe2f61848302bee2df7e9e96a5addb108c65716b3cda0c2ad3ed3f0e54b8e2d3",
+  "hash": "41cedaec5869a53d2ceb1c7f0f454df3bbffa875974647afde7943efefd319eb"
+ },
+ {
+  "seq": 2,
+  "body": {
+   "e": "10001",
+   "n": "aa8370ccb84561959fbc633f4e411a2325f72747a2369479f81b6ddf66064877ca3f40448181945048704bd4e0405b15e76fed2391c6e54f42974b9fc801671256302e9e189ea9a0f978c19b78325cf67186940ea3df20a230b99231adfa0287c82e694f304a96502b38800885bb60dad691779e436d9b36aba5bd32dfc99814b8c4650c13af43230e34490683edcb5dfdb4f08324157e56e0e467ae75842595509813098769f57f060831564c25d617548e10cb2b240137e08242f5e0e61f222f7ee9441ab0d48a33f472dda67893bf64463938be0846b0c82c091b479d9aa76bbeddb5c62b9b1127e71c05662f891cfa6983292f5e23b2cae17a03250a706d",
+   "tier": "unverified",
+   "type": "key",
+   "key_id": 6,
+   "region_id": 2787
+  },
+  "prev_hash": "41cedaec5869a53d2ceb1c7f0f454df3bbffa875974647afde7943efefd319eb",
+  "hash": "c9d5b5f983ce3cda4b479cb2a3fabd5c3f41b641b01d98ed3628f65ba1947942"
+ },
+ {
+  "seq": 3,
+  "body": {
+   "sig": "5RLzWR+AfPMW833e27Ym7f1s/RF0lzHI+MkAEdHci0DKHpQr2Fg8KsU3M5YY4sb0dgU3YrWjggr2q2PhNg33DQ==",
+   "data": {
+    "changes": {
+     "e:S1": 10,
+     "r:T1": -5
+    },
+    "features": {
+     "a": "30",
+     "g": "f"
+    }
+   },
+   "type": "ballot",
+   "stamp": "KkWN1SdMoPNOGooUtEnCZWx/jRKK9KzVS8eqa4GUXJokEh4+8NKCSkUvYG65o18C+vma7WW0HuoweTXMrekEUG7icUFsaGBGl9K9ebj+ubbyUQMec+gF4X4Duq1Z5LgOl1b9oNSW3ntdHj2brzzhoZM8HAc3zVyngLBfJOEhbCdOffPYCVjWGDH6RVioheqrRmFm9JSmkNDrgI4uXIAmHfr9uvWbMg57KCSNyQ9bTUuY5rR/MGQ5SN7+oSMHTEEfPItj7tSA0qeLNnNhuVoq6B2BvgofXNCNaO8+JZkDrl9RpdB67GtEnQfPDEAtwhyRgCdw5KYpY0QkhAGjljtHfw==",
+   "choice": "hb8e0d821a004c81ef0e1c15191b784c",
+   "key_id": 5,
+   "prefix": "0amnzs8953M7csl1r4CMcLZCBVIopFeQi3eSEQAdMcY=",
+   "counter": 1,
+   "pseudonym": "71rGZbZi+Ueikwt4DrxA9vEP+yR7kY4leOHZQVwsYTg="
+  },
+  "prev_hash": "c9d5b5f983ce3cda4b479cb2a3fabd5c3f41b641b01d98ed3628f65ba1947942",
+  "hash": "ff6a4138ef561de1d1f322609ed4b334138c80013cfdf09ce93159e570ada2c4"
+ },
+ {
+  "seq": 4,
+  "body": {
+   "sig": "yswLPCK+vXPp8VkmktmROaWMi61OutQtC7wxe7qbDrpCluaW/Miwgj/3Dz9oQg97he1o82+1C9gqW7HunFLbAg==",
+   "data": {
+    "changes": {
+     "e:S1": 20
+    }
+   },
+   "type": "ballot",
+   "stamp": "KkWN1SdMoPNOGooUtEnCZWx/jRKK9KzVS8eqa4GUXJokEh4+8NKCSkUvYG65o18C+vma7WW0HuoweTXMrekEUG7icUFsaGBGl9K9ebj+ubbyUQMec+gF4X4Duq1Z5LgOl1b9oNSW3ntdHj2brzzhoZM8HAc3zVyngLBfJOEhbCdOffPYCVjWGDH6RVioheqrRmFm9JSmkNDrgI4uXIAmHfr9uvWbMg57KCSNyQ9bTUuY5rR/MGQ5SN7+oSMHTEEfPItj7tSA0qeLNnNhuVoq6B2BvgofXNCNaO8+JZkDrl9RpdB67GtEnQfPDEAtwhyRgCdw5KYpY0QkhAGjljtHfw==",
+   "choice": "he91a8ecd1f58a0287c2a11800977987",
+   "key_id": 5,
+   "prefix": "0amnzs8953M7csl1r4CMcLZCBVIopFeQi3eSEQAdMcY=",
+   "counter": 2,
+   "pseudonym": "71rGZbZi+Ueikwt4DrxA9vEP+yR7kY4leOHZQVwsYTg="
+  },
+  "prev_hash": "ff6a4138ef561de1d1f322609ed4b334138c80013cfdf09ce93159e570ada2c4",
+  "hash": "f00df912232c148b48207f5206eff09d851fea4d12b0a94e22952ab7a1c13bea"
+ },
+ {
+  "seq": 5,
+  "body": {
+   "sig": "BfJSol9ZQ9J5ntpqLD/vQNVVNEucyP67NwaBtgEU8VhaTlMpcIf/hrEikehoYIpyONYigQO+cPSGgAyup+kRDA==",
+   "data": {
+    "changes": {
+     "r:T1": 15
+    }
+   },
+   "type": "ballot",
+   "stamp": "DXBks9tL0hlNaUQyn4DHRUJI/ITtXc7D1V796AyeLZcDx8t/z8i7rStAc0kBh4StUYTplzJaG1/Ll7HpaPOzOQnUyhMHFnHowOLLKmAK9WOoL7weA6W2XfetVf/yEzCjoE2qJ884RrHCVvqirLMjvP4DdiDynguzLAorh+DN4zaed5tNQc3ARRK7zQ5wNHi9tGMBrn9Sia16Z/y1z3J+YhTaUwoN0w8A7XOxeG10e0kXDjw1C9bYGSbmNEaVBge4kSm1rTU5IbsbghH4I+NQmFyKYM/vraYMVwidjJ4pJQBD8yJu2jYVi1iGxhGWSxhfHipq8QU2fdeTFhiXPeVS+w==",
+   "choice": "hdb6a96682a661dee109a22a36a6e174",
+   "key_id": 6,
+   "prefix": "oXt9dWe89mNMnAMeBNe1tENKVkIa09wAwnS+m1TDBQ8=",
+   "counter": 1,
+   "pseudonym": "dCRYepNwhI2ou6N7XqKPYk3ZtWIDktO4kdWAcTmrkOU="
+  },
+  "prev_hash": "f00df912232c148b48207f5206eff09d851fea4d12b0a94e22952ab7a1c13bea",
+  "hash": "3171b127667a50c8146a6c64236886990b677558270119f9b7e860dd9e8244b6"
+ }
+]

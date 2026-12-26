@@ -41,6 +41,18 @@ Der Server weiß, **dass** jemand berechtigt ist und nur einmal abstimmt, aber n
 - **Am Computer:** `server/scripts/recount.py <Adresse>/polls/<Kennung>` prüft dasselbe und zusätzlich die Tagesanker. App und Nachzählprogramm prüfen in den Tests dieselbe Protokolldatei eines echten Servers (`app/test/data/sample_log.json`).
 - Verglichen werden: gleiches Kettenende und gleiche Zahl von Einträgen; „alle Stimmen“ = geheime + offene; Hauptergebnis zwischen den verifizierten geheimen Stimmen und diesen plus allen offenen; offene Stimmen = öffentliche Namensliste; Pseudonyme = veröffentlichte Zahl, je Stufe höchstens so viele wie ausgegebene Stempel.
 
+## Bürgerhaushalt (Phase 8)
+
+Eine Haushaltsrunde ist eine Abstimmung der Art `budget`. Ablauf, Stempel, Pseudonym und Zähler sind dieselben; nur die Antwort ist ein Vorschlag:
+
+- **Erster Eintrag** (`type: poll`) enthält zusätzlich `budget`: `budget_id`, `year`, `kind`, die Posten (`lines`: `key` = `r:<Code>` für Einnahmen bzw. `e:<Code>` für Ausgaben, `side`, `code`, `label`, `amount`) und die erlaubten freiwilligen Merkmale (`features`). Posten und Merkmale sind damit für die ganze Runde festgeschrieben.
+- **Stimmzettel** tragen ein Feld `data` = `{"changes": {"<key>": <ganze Zahl −100 … 200>}, "features": {"g"|"a"|"k": "<Wert>"}}`; fehlende Posten bedeuten 0 %. Die Antwort ist der Fingerabdruck `choice = "h" + SHA-256(kanonisch(data))[:31]` (hex). Die Ed25519-Unterschrift läuft wie immer über `avoce-ballot-v1|<Abstimmung>|<choice>|<Zähler>`; damit ist auch der Vorschlag unterschrieben.
+- **Prüfung:** Nur bekannte Posten, ganze Zahlen im Bereich, nur erlaubte Merkmalswerte, Fingerabdruck passt zu `data`. Normale Abstimmungen lehnen ein Feld `data` ab.
+- **Auswertung** (für jeden nachrechenbar aus dem Protokoll): je Posten Median der Änderung und Anteile weniger / gleich / mehr, erst ab 10 Vorschlägen; Zahlen auf Fünfer abgerundet. Statistik nach Merkmalen zeigt Gruppen erst ab 10 Vorschlägen.
+- **Merkmale** (Geschlecht, Altersgruppe, Kinder im Haushalt) sind Selbstangaben und werden nur in Gebieten ab 10.000 Einwohnern angeboten. Sie stehen nur im anonymen Stimmzettel, nie beim Konto. **Das öffentliche Protokoll enthält jeden Vorschlag samt Merkmalen pseudonym**; deshalb die Gebietsgröße und die Mindestgruppe.
+- **Vergleich mit dem veröffentlichten Ergebnis:** Das allgemeine Ergebnis (`/results`) enthält bei Haushaltsrunden keine Antworten (jeder Fingerabdruck ist einzeln). App und `recount.py` prüfen Kette, Schlüssel, Stempel, Unterschriften, Fingerabdrücke und die Zahl der Pseudonyme; die Prüfseite der App rechnet den Median je Posten selbst nach. Prüfdatei für beide: `app/test/data/sample_budget_log.json`.
+- **Nur geheim:** Offene Stimmen gibt es bei Haushaltsrunden nicht, auch nicht für Politiker (offener Punkt, siehe `parteien-institutionen.md`).
+
 ## Tagesanker (OpenTimestamps)
 
 - Einmal am Tag (`python -m app.anchor`) entsteht ein Fingerabdruck: SHA-256 der kanonischen Form von `{"type": "avoce-anchor-v1", "day": "<Tag>", "heads": {"<Abstimmung>": {"seq": <letzte Laufnummer>, "hash": "<Kettenende>"}}}`. Er ist unter `/anchors` und `/anchors/<Tag>` öffentlich.
@@ -50,7 +62,7 @@ Der Server weiß, **dass** jemand berechtigt ist und nur einmal abstimmt, aber n
 
 ## Was im Protokoll steht und was nicht
 
-Im Protokoll: Schlüssel (Teilgebiet, Stufe, öffentlicher Schlüssel), Stimmen (Pseudonym, Stempel, Antwort, Zähler, Unterschrift), Laufnummer, Hash des Vorgängers.
+Im Protokoll: Schlüssel (Teilgebiet, Stufe, öffentlicher Schlüssel), Stimmen (Pseudonym, Stempel, Antwort, Zähler, Unterschrift; beim Bürgerhaushalt zusätzlich der Vorschlag mit freiwilligen Merkmalen), Laufnummer, Hash des Vorgängers.
 Nicht im Protokoll und nirgends neben einer geheimen Stimme gespeichert: Konto, IP-Adresse, Uhrzeit.
 
 ## Bekannte Restrisiken (offen benannt)
