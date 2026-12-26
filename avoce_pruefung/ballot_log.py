@@ -60,6 +60,33 @@ def unb64(text: str) -> bytes:
     return base64.b64decode(text, validate=True)
 
 
+def ballot_id(body: dict) -> str:
+    """Fingerabdruck eines Stimmzettels: die Quittung. Die App kennt ihn sofort, auch
+    wenn die Stimme erst mit der nächsten Sammelveröffentlichung ins Protokoll kommt."""
+    return hashlib.sha256(canonical(body)).hexdigest()
+
+
+def publish_order(bodies: list[dict], tiers: dict[int, str], rng) -> list[dict]:
+    """Zufällige Reihenfolge für eine Sammelveröffentlichung.
+
+    Mischt alle Stimmzettel. Stehen mehrere desselben Pseudonyms darin (Stimme
+    geändert oder hochgestuft), bekommen sie dessen Plätze in ihrer gültigen
+    Reihenfolge: aufsteigender Zähler, bei gleichem Zähler die verifizierte zuletzt.
+    `tiers`: Stufe je Schlüssel-ID; `rng`: z. B. secrets.SystemRandom()."""
+    order = list(bodies)
+    rng.shuffle(order)
+    slots: dict[str, list[int]] = {}
+    for i, body in enumerate(order):
+        slots.setdefault(body["pseudonym"], []).append(i)
+    result = list(order)
+    for positions in slots.values():
+        group = sorted((order[i] for i in positions),
+                       key=lambda b: (b["counter"], tiers.get(b["key_id"]) == "verified"))
+        for i, body in zip(positions, group, strict=True):
+            result[i] = body
+    return result
+
+
 def ballot_message(poll_id: str, choice: str, counter: int) -> bytes:
     """Text, den die App mit dem geheimen Pseudonym-Schlüssel unterschreibt."""
     return f"{BALLOT_CONTEXT}|{poll_id}|{choice}|{counter}".encode()

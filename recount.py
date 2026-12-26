@@ -4,6 +4,7 @@ Jeder kann es ausführen, ohne Zugang zur Datenbank:
 
     python recount.py https://SERVER/polls/<ID>
     python recount.py <ID> --file protokoll.json
+    python recount.py https://SERVER/polls/<ID> --quittung <Quittung aus der App>
 
 Geprüft werden: lückenlose Laufnummern, Hash-Kette, genau ein Stempel-Schlüssel
 je Teilgebiet und Stufe, jeder Stempel (RSA-Blindsignatur nach RFC 9474), jede
@@ -27,7 +28,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from avoce_pruefung.ballot_log import LogError, check_anchor, replay
+from avoce_pruefung.ballot_log import LogError, ballot_id, check_anchor, replay
 from avoce_pruefung.budget_tally import results as budget_results
 
 
@@ -74,6 +75,22 @@ def compare(tally, published: dict, public_votes: list[dict]) -> list[str]:
     return out
 
 
+def find_receipt(entries: list[dict], receipt: str) -> tuple[str, bool]:
+    """Sucht eine Quittung (Fingerabdruck des Stimmzettels oder, bei älteren Quittungen,
+    Hashwert des Eintrags) und sagt, ob diese Stimme zählt oder später ersetzt wurde."""
+    ballots = [e for e in entries if e["body"].get("type") == "ballot"]
+    mine = next((e for e in ballots
+                 if receipt in (ballot_id(e["body"]), e["hash"])), None)
+    if mine is None:
+        return ("nicht im Protokoll. Im Betrieb erscheinen Stimmen gesammelt alle 15 Minuten; "
+                "später noch einmal prüfen.", False)
+    last = [e for e in ballots if e["body"]["pseudonym"] == mine["body"]["pseudonym"]][-1]
+    if last is mine:
+        return (f"Eintrag {mine['seq']}, diese Stimme wird gezählt.", True)
+    return (f"Eintrag {mine['seq']}, ersetzt durch Eintrag {last['seq']} (spätere Stimme oder "
+            "Hochstufung desselben Pseudonyms).", True)
+
+
 def main() -> int:
     # Umlaute auch in der Windows-Konsole und bei Umleitung in eine Datei
     if hasattr(sys.stdout, "reconfigure"):
@@ -81,6 +98,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("poll", help="URL der Abstimmung (…/polls/<ID>) oder nur die ID")
     parser.add_argument("--file", help="Protokoll aus einer Datei statt vom Server")
+    parser.add_argument("--quittung", help="eigene Quittung aus der App: wurde die Stimme gezählt?")
     args = parser.parse_args()
 
     if args.file:
@@ -120,6 +138,12 @@ def main() -> int:
                 b = summary["balance"]
                 print(f"  mit Schulden {b['deficit']:.0%}, ausgeglichen {b['balanced']:.0%}, "
                       f"mit Überschuss {b['surplus']:.0%}")
+
+    if args.quittung:
+        found = find_receipt(entries, args.quittung.strip().lower())
+        print(f"Quittung: {found[0]}")
+        if not found[1]:
+            return 3
 
     if published is not None:
         anchors_ok = True
